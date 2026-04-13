@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model Routing Config",
+  "description": "Per-project model routing configuration for AI coding assistants. Place as .model-routing.json in project root.",
+  "type": "object",
+  "properties": {
+    "default_model": {
+      "type": "string",
+      "description": "Default model tier for this workspace",
+      "enum": ["opus", "sonnet", "haiku"],
+      "default": "sonnet"
+    },
+    "escalation_model": {
+      "type": "string",
+      "description": "Model to suggest when task complexity exceeds default tier",
+      "enum": ["opus", "sonnet"],
+      "default": "opus"
+    },
+    "budget_model": {
+      "type": "string",
+      "description": "Model to suggest for simple/repetitive tasks",
+      "enum": ["sonnet", "haiku"],
+      "default": "haiku"
+    },
+    "escalation_signals": {
+      "type": "object",
+      "description": "Conditions that trigger an upgrade suggestion",
+      "properties": {
+        "multi_file_threshold": {
+          "type": "integer",
+          "description": "Number of interdependent files that triggers escalation",
+          "default": 3
+        },
+        "debug_turn_threshold": {
+          "type": "integer",
+          "description": "Conversation turns in debugging before suggesting upgrade",
+          "default": 10
+        },
+        "security_sensitive": {
+          "type": "boolean",
+          "description": "Always suggest escalation for auth/crypto/permissions work",
+          "default": true
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "description": "Optional token budget tracking",
+      "properties": {
+        "alert_tokens": {
+          "type": "integer",
+          "description": "Alert after this many tokens on the escalation model",
+          "default": 100000
+        },
+        "period": {
+          "type": "string",
+          "description": "Budget reset period",
+          "enum": ["session", "daily", "weekly"],
+          "default": "session"
+        }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "description": "UX behavior for routing suggestions",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "description": "How routing acts: 'suggest' shows a message, 'enforce' blocks mismatched usage",
+          "enum": ["suggest", "enforce"],
+          "default": "suggest"
+        },
+        "max_suggestions_per_task": {
+          "type": "integer",
+          "description": "Maximum number of routing suggestions per task",
+          "default": 1
+        },
+        "suppress_during_flow": {
+          "type": "boolean",
+          "description": "Don't suggest during active implementation (multi-step edits)",
+          "default": true
+        }
+      }
+    }
+  },
+  "required": ["default_model"]
+}
